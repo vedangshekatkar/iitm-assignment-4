@@ -1,0 +1,36 @@
+name: Cache Demo
+
+on:
+  workflow_dispatch:          # allow manual runs
+  push:                       # also run on new commits to main
+    branches: [ main ]
+
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # REQUIRED: actions/cache@v4 and the key must be exactly "cache-fa49181"
+      - name: Cache pip
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: cache-fa49181
+
+      # Put something in the pip cache so the post-step can save it
+      - name: Install to populate cache
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+
+      # REQUIRED: step name must be exactly "prime-cache-fa49181"
+      # It must echo whether the cache was a hit or miss
+      - name: prime-cache-fa49181
+        run: echo "cache-hit=${{ steps.cache.outputs['cache-hit'] }}"
